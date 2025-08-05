@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice-to-Text Capture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #111111 0%, #222222 100%);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(178, 239, 105, 0.1);
+            border: 2px solid #b2ef69;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #b2ef69, #e4ef49);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #b2ef69;
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 160px;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #ff4444, #cc3333);
+            color: white;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            background: linear-gradient(45deg, #ff6666, #ee4444);
+        }
+
+        .stop-btn {
+            background: linear-gradient(45deg, #b2ef69, #e4ef49);
+            color: #000000;
+        }
+
+        .stop-btn:hover:not(:disabled) {
+            background: linear-gradient(45deg, #c8f082, #eef662);
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #333333, #555555);
+            color: #ffffff;
+            border: 2px solid #b2ef69;
+        }
+
+        .copy-btn:hover:not(:disabled) {
+            background: linear-gradient(45deg, #b2ef69, #e4ef49);
+            color: #000000;
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(178, 239, 105, 0.1);
+            border: 1px solid #b2ef69;
+        }
+
+        .status.recording {
+            background: rgba(255, 68, 68, 0.1);
+            border-color: #ff4444;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .transcription-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid #b2ef69;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transcription-header {
+            color: #e4ef49;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transcription-text {
+            color: #ffffff;
+            line-height: 1.6;
+            font-size: 1em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .transcription-text.empty {
+            color: #666666;
+            font-style: italic;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .recording-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #b2ef69, #e4ef49);
+            color: #000000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(178, 239, 105, 0.3);
+            font-weight: bold;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            color: white;
+        }
+
+        .notification.error {
+            background: linear-gradient(45deg, #f44336, #ef5350);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Voice-to-Text Capture</h1>
+            <p class="subtitle">Record your conversations and get instant text transcriptions</p>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn start-btn">
+                <svg class="icon" fill="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                Start Recording
+            </button>
+            <button id="stopBtn" class="btn stop-btn" disabled>
+                <svg class="icon" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="6" y="6" width="12" height="12" rx="2"/>
+                </svg>
+                Stop Recording
+            </button>
+            <button id="copyBtn" class="btn copy-btn" disabled>
+                <svg class="icon" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Copy Text
+            </button>
+        </div>
+
+        <div id="status" class="status">
+            Ready to start recording
+        </div>
+
+        <div class="transcription-container">
+            <div class="transcription-header">
+                <svg class="icon" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="m19 10-2 0 0 2a5 5 0 0 1-10 0l0-2-2 0 0 2a7 7 0 0 0 14 0z"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+                Live Transcription
+            </div>
+            <div id="transcriptionText" class="transcription-text empty">
+                Transcription will appear here when you start recording...
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Element -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        class ScreenAudioRecorder {
+            constructor() {
+                this.mediaRecorder = null;
+                this.micStream = null;
+                this.systemAudioStream = null;
+                this.combinedStream = null;
+                this.recognition = null;
+                this.isRecording = false;
+                this.transcriptionText = '';
+                
+                this.initElements();
+                this.initSpeechRecognition();
+                this.bindEvents();
+            }
+
+            initElements() {
+                this.startBtn = document.getElementById('startBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.copyBtn = document.getElementById('copyBtn');
+                this.status = document.getElementById('status');
+                this.transcriptionElement = document.getElementById('transcriptionText');
+                this.notification = document.getElementById('notification');
+            }
+
+            initSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = true;
+                    this.recognition.interimResults = true;
+                    this.recognition.lang = 'en-US';
+
+                    this.recognition.onresult = (event) => {
+                        let interimTranscript = '';
+                        let finalTranscript = this.transcriptionText;
+
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            const transcript = event.results[i][0].transcript;
+                            if (event.results[i].isFinal) {
+                                finalTranscript += transcript + ' ';
+                            } else {
+                                interimTranscript += transcript;
+                            }
+                        }
+
+                        this.transcriptionText = finalTranscript;
+                        this.updateTranscriptionDisplay(finalTranscript + interimTranscript);
+                    };
+
+                    this.recognition.onerror = (event) => {
+                        console.error('Speech recognition error:', event.error);
+                        if (event.error === 'not-allowed') {
+                            this.updateStatus('Microphone permission denied. Please allow microphone access.');
+                        }
+                    };
+                } else {
+                    console.warn('Speech recognition not supported in this browser');
+                    this.updateStatus('Speech recognition not supported in this browser');
+                }
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startRecording());
+                this.stopBtn.addEventListener('click', () => this.stopRecording());
+                this.copyBtn.addEventListener('click', () => this.copyTranscription());
+            }
+
+            async startRecording() {
+                try {
+                    // Get microphone
+                    this.micStream = await navigator.mediaDevices.getUserMedia({
+                        audio: true
+                    });
+
+                    // Get system audio by requesting screen capture with audio (but we'll only use the audio)
+                    this.systemAudioStream = await navigator.mediaDevices.getDisplayMedia({
+                        video: true, // Required but we'll ignore the video
+                        audio: true  // This captures system audio
+                    });
+
+                    // Combine microphone and system audio
+                    const audioContext = new AudioContext();
+                    const destination = audioContext.createMediaStreamDestination();
+                    
+                    // Add microphone audio
+                    const micSource = audioContext.createMediaStreamSource(this.micStream);
+                    micSource.connect(destination);
+                    
+                    // Add system audio if available
+                    if (this.systemAudioStream.getAudioTracks().length > 0) {
+                        const systemSource = audioContext.createMediaStreamSource(this.systemAudioStream);
+                        systemSource.connect(destination);
+                    }
+
+                    // Create combined audio stream
+                    this.combinedStream = new MediaStream(destination.stream.getAudioTracks());
+
+                    // Start media recorder with combined audio
+                    this.mediaRecorder = new MediaRecorder(this.combinedStream);
+                    this.mediaRecorder.start();
+
+                    // Start speech recognition (this will pick up both mic and system audio)
+                    if (this.recognition) {
+                        this.recognition.start();
+                    }
+
+                    this.isRecording = true;
+                    this.updateUI();
+                    this.updateStatus('🔴 Recording conversation and system audio...');
+
+                } catch (error) {
+                    console.error('Error starting recording:', error);
+                    if (error.name === 'NotAllowedError') {
+                        this.updateStatus('Please allow both microphone and screen sharing permissions to capture all audio');
+                    } else {
+                        this.updateStatus(`Error: ${error.message}`);
+                    }
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+                    this.mediaRecorder.stop();
+                }
+
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+
+                // Stop all streams
+                if (this.micStream) {
+                    this.micStream.getTracks().forEach(track => track.stop());
+                }
+                if (this.systemAudioStream) {
+                    this.systemAudioStream.getTracks().forEach(track => track.stop());
+                }
+                if (this.combinedStream) {
+                    this.combinedStream.getTracks().forEach(track => track.stop());
+                }
+
+                this.isRecording = false;
+                this.updateUI();
+                this.updateStatus('Recording completed successfully!');
+
+                // Automatically copy transcription to clipboard when stopping
+                this.autoCopyTranscription();
+            }
+
+            copyTranscription() {
+                if (this.transcriptionText.trim()) {
+                    navigator.clipboard.writeText(this.transcriptionText.trim()).then(() => {
+                        this.showNotification('Transcription copied to clipboard!', 'success');
+                        this.updateStatus('Transcription copied to clipboard!');
+                        setTimeout(() => {
+                            this.updateStatus(this.isRecording ? '🔴 Recording conversation and system audio...' : 'Ready to start recording');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text:', err);
+                        this.showNotification('Failed to copy to clipboard', 'error');
+                        this.updateStatus('Failed to copy to clipboard');
+                    });
+                } else {
+                    this.showNotification('No transcription to copy', 'error');
+                    this.updateStatus('No transcription to copy');
+                }
+            }
+
+            autoCopyTranscription() {
+                if (this.transcriptionText.trim()) {
+                    navigator.clipboard.writeText(this.transcriptionText.trim()).then(() => {
+                        this.showNotification('📋 Transcription automatically copied to clipboard!', 'success');
+                        this.updateStatus('Recording stopped - Transcription copied to clipboard!');
+                    }).catch(err => {
+                        console.error('Failed to auto-copy text:', err);
+                        this.showNotification('Recording stopped, but failed to copy to clipboard', 'error');
+                    });
+                } else {
+                    this.showNotification('Recording stopped - No transcription to copy', 'success');
+                }
+            }
+
+            showNotification(message, type = 'success') {
+                this.notification.textContent = message;
+                this.notification.className = `notification ${type}`;
+                this.notification.classList.add('show');
+
+                // Auto-hide notification after 4 seconds
+                setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, 4000);
+            }
+
+            updateTranscriptionDisplay(text) {
+                if (text.trim()) {
+                    this.transcriptionElement.textContent = text;
+                    this.transcriptionElement.classList.remove('empty');
+                    this.copyBtn.disabled = false;
+                } else {
+                    this.transcriptionElement.textContent = 'Transcription will appear here when you start recording...';
+                    this.transcriptionElement.classList.add('empty');
+                    this.copyBtn.disabled = true;
+                }
+                
+                // Auto-scroll to bottom
+                this.transcriptionElement.scrollTop = this.transcriptionElement.scrollHeight;
+            }
+
+            updateStatus(message) {
+                this.status.textContent = message;
+                if (this.isRecording) {
+                    this.status.classList.add('recording');
+                } else {
+                    this.status.classList.remove('recording');
+                }
+            }
+
+            updateUI() {
+                this.startBtn.disabled = this.isRecording;
+                this.stopBtn.disabled = !this.isRecording;
+            }
+        }
+
+        // Initialize the recorder when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new ScreenAudioRecorder();
+        });
+    </script>
+</body>
+</html>
