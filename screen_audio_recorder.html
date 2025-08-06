@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voice-to-Text Capture</title>
+    <title>Voice-to-Text Capture - Microphone Only</title>
     <style>
         * {
             margin: 0;
@@ -20,60 +20,63 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 10px;
+            overflow-x: hidden;
         }
 
         .container {
-            background: linear-gradient(135deg, #111111 0%, #222222 100%);
+            background: #000000;
             border-radius: 20px;
-            padding: 40px;
+            padding: 30px;
             box-shadow: 0 20px 40px rgba(178, 239, 105, 0.1);
             border: 2px solid #b2ef69;
-            max-width: 800px;
+            max-width: 1200px;
             width: 100%;
+            max-height: 100vh;
+            overflow-y: auto;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         .title {
-            font-size: 2.5em;
+            font-size: 2em;
             font-weight: bold;
             background: linear-gradient(45deg, #b2ef69, #e4ef49);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .subtitle {
             color: #b2ef69;
-            font-size: 1.1em;
+            font-size: 1em;
             opacity: 0.8;
         }
 
         .controls {
             display: flex;
-            gap: 20px;
+            gap: 15px;
             justify-content: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
         }
 
         .btn {
-            padding: 15px 30px;
+            padding: 12px 24px;
             border: none;
             border-radius: 50px;
-            font-size: 1.1em;
+            font-size: 1em;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-width: 160px;
+            gap: 8px;
+            min-width: 140px;
             justify-content: center;
         }
 
@@ -119,11 +122,12 @@
 
         .status {
             text-align: center;
-            margin-bottom: 20px;
-            padding: 15px;
+            margin-bottom: 15px;
+            padding: 12px;
             border-radius: 10px;
             background: rgba(178, 239, 105, 0.1);
             border: 1px solid #b2ef69;
+            font-size: 0.9em;
         }
 
         .status.recording {
@@ -142,27 +146,27 @@
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid #b2ef69;
             border-radius: 15px;
-            padding: 20px;
-            margin-top: 20px;
-            min-height: 200px;
-            max-height: 400px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 150px;
+            max-height: 300px;
             overflow-y: auto;
         }
 
         .transcription-header {
             color: #e4ef49;
-            font-size: 1.2em;
+            font-size: 1.1em;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .transcription-text {
             color: #ffffff;
             line-height: 1.6;
-            font-size: 1em;
+            font-size: 0.95em;
             white-space: pre-wrap;
             word-wrap: break-word;
         }
@@ -173,41 +177,28 @@
         }
 
         .icon {
-            width: 20px;
-            height: 20px;
-        }
-
-        .recording-indicator {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            background: #ff4444;
-            border-radius: 50%;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            0%, 50% { opacity: 1; }
-            51%, 100% { opacity: 0; }
+            width: 18px;
+            height: 18px;
         }
 
         .notification {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: 10px;
+            right: 10px;
             background: linear-gradient(45deg, #b2ef69, #e4ef49);
             color: #000000;
-            padding: 15px 25px;
-            border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(178, 239, 105, 0.3);
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(178, 239, 105, 0.3);
             font-weight: bold;
             z-index: 1000;
-            transform: translateX(400px);
+            transform: translateX(300px);
             transition: transform 0.3s ease;
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-width: 300px;
+            gap: 8px;
+            max-width: 280px;
+            font-size: 0.9em;
         }
 
         .notification.show {
@@ -223,13 +214,56 @@
             background: linear-gradient(45deg, #f44336, #ef5350);
             color: white;
         }
+
+        /* Responsive adjustments for iframe */
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            .title {
+                font-size: 1.7em;
+            }
+            
+            .controls {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.9em;
+                min-width: 120px;
+            }
+            
+            .transcription-container {
+                min-height: 120px;
+                max-height: 250px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1 class="title">Voice-to-Text Capture</h1>
-            <p class="subtitle">Record your conversations and get instant text transcriptions</p>
+            <p class="subtitle">Record your voice and get instant transcription</p>
         </div>
 
         <div class="controls">
@@ -278,12 +312,10 @@
     <div id="notification" class="notification"></div>
 
     <script>
-        class ScreenAudioRecorder {
+        class MicrophoneRecorder {
             constructor() {
                 this.mediaRecorder = null;
                 this.micStream = null;
-                this.systemAudioStream = null;
-                this.combinedStream = null;
                 this.recognition = null;
                 this.isRecording = false;
                 this.transcriptionText = '';
@@ -331,6 +363,14 @@
                         console.error('Speech recognition error:', event.error);
                         if (event.error === 'not-allowed') {
                             this.updateStatus('Microphone permission denied. Please allow microphone access.');
+                            this.showNotification('Please allow microphone access and try again', 'error');
+                        }
+                    };
+
+                    this.recognition.onend = () => {
+                        if (this.isRecording) {
+                            // Restart if we're still supposed to be recording
+                            this.recognition.start();
                         }
                     };
                 } else {
@@ -347,53 +387,33 @@
 
             async startRecording() {
                 try {
-                    // Get microphone
+                    // Get microphone only
                     this.micStream = await navigator.mediaDevices.getUserMedia({
                         audio: true
                     });
 
-                    // Get system audio by requesting screen capture with audio (but we'll only use the audio)
-                    this.systemAudioStream = await navigator.mediaDevices.getDisplayMedia({
-                        video: true, // Required but we'll ignore the video
-                        audio: true  // This captures system audio
-                    });
-
-                    // Combine microphone and system audio
-                    const audioContext = new AudioContext();
-                    const destination = audioContext.createMediaStreamDestination();
-                    
-                    // Add microphone audio
-                    const micSource = audioContext.createMediaStreamSource(this.micStream);
-                    micSource.connect(destination);
-                    
-                    // Add system audio if available
-                    if (this.systemAudioStream.getAudioTracks().length > 0) {
-                        const systemSource = audioContext.createMediaStreamSource(this.systemAudioStream);
-                        systemSource.connect(destination);
-                    }
-
-                    // Create combined audio stream
-                    this.combinedStream = new MediaStream(destination.stream.getAudioTracks());
-
-                    // Start media recorder with combined audio
-                    this.mediaRecorder = new MediaRecorder(this.combinedStream);
+                    // Start media recorder with microphone
+                    this.mediaRecorder = new MediaRecorder(this.micStream);
                     this.mediaRecorder.start();
 
-                    // Start speech recognition (this will pick up both mic and system audio)
+                    // Start speech recognition
                     if (this.recognition) {
                         this.recognition.start();
                     }
 
                     this.isRecording = true;
                     this.updateUI();
-                    this.updateStatus('🔴 Recording conversation and system audio...');
+                    this.updateStatus('🔴 Recording your voice...');
+                    this.showNotification('Recording started!', 'success');
 
                 } catch (error) {
                     console.error('Error starting recording:', error);
                     if (error.name === 'NotAllowedError') {
-                        this.updateStatus('Please allow both microphone and screen sharing permissions to capture all audio');
+                        this.updateStatus('Please allow microphone access to start recording');
+                        this.showNotification('Microphone permission needed', 'error');
                     } else {
                         this.updateStatus(`Error: ${error.message}`);
+                        this.showNotification('Recording failed to start', 'error');
                     }
                 }
             }
@@ -407,15 +427,9 @@
                     this.recognition.stop();
                 }
 
-                // Stop all streams
+                // Stop microphone stream
                 if (this.micStream) {
                     this.micStream.getTracks().forEach(track => track.stop());
-                }
-                if (this.systemAudioStream) {
-                    this.systemAudioStream.getTracks().forEach(track => track.stop());
-                }
-                if (this.combinedStream) {
-                    this.combinedStream.getTracks().forEach(track => track.stop());
                 }
 
                 this.isRecording = false;
@@ -432,7 +446,7 @@
                         this.showNotification('Transcription copied to clipboard!', 'success');
                         this.updateStatus('Transcription copied to clipboard!');
                         setTimeout(() => {
-                            this.updateStatus(this.isRecording ? '🔴 Recording conversation and system audio...' : 'Ready to start recording');
+                            this.updateStatus(this.isRecording ? '🔴 Recording your voice...' : 'Ready to start recording');
                         }, 2000);
                     }).catch(err => {
                         console.error('Failed to copy text:', err);
@@ -502,7 +516,7 @@
 
         // Initialize the recorder when the page loads
         document.addEventListener('DOMContentLoaded', () => {
-            new ScreenAudioRecorder();
+            new MicrophoneRecorder();
         });
     </script>
 </body>
